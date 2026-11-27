@@ -241,28 +241,28 @@ function localOrigin(ctx) {
   return DEFAULT_ORIGIN
 }
 
-function fallbackUrl(ctx, sessionId) {
+// The fallback opens a signed-in page: the browser token exchange accepts the
+// process token only on `GET /` and its redirect drops the query, so the
+// notified session travels through the pending report instead of `?session=`.
+function fallbackUrl(ctx) {
   let base = localOrigin(ctx)
   try {
     const app = ctx.get('webApp')
     const advertised = app && typeof app.getAdvertisedUrl === 'function' ? app.getAdvertisedUrl() : ''
     if (advertised) base = advertised
   } catch {}
-  if (!sessionId) return base
   try {
-    const url = new URL(base)
-    url.searchParams.set('session', sessionId)
-    return url.href
-  } catch {
-    return base
-  }
+    const connection = ctx.get('connection')
+    if (connection && typeof connection.authenticatedUrl === 'function') return connection.authenticatedUrl(base)
+  } catch {}
+  return base
 }
 
 function focusUrl(ctx, sessionId) {
   const params = new URLSearchParams()
   params.set('o', localOrigin(ctx))
   if (sessionId) params.set('s', sessionId)
-  params.set('u', fallbackUrl(ctx, sessionId))
+  params.set('u', fallbackUrl(ctx))
   return 'dshattn://focus?' + params.toString()
 }
 
@@ -406,6 +406,9 @@ function installFocusChannel(ctx) {
   }
 
   if (webServer && typeof webServer.register === 'function') {
+    // The focus report comes from a local PowerShell with no browser cookie, so
+    // it can only authenticate by loopback; the focus script enforces the same
+    // loopback rule on the origin it forwards.
     const route = {
       kind: 'exact',
       path: FOCUS_ROUTE,
@@ -540,17 +543,9 @@ function installNotifications(ctx) {
     return typeof agent.id === 'string' ? agent.id : String(agent.id)
   }
 
-  const isRootAgent = (agent) => {
-    if (!agents || typeof agents.roots !== 'function') return true
-    try {
-      const roots = agents.roots()
-      if (!Array.isArray(roots)) return true
-      const id = agentId(agent)
-      return roots.some((root) => root === agent || agentId(root) === id)
-    } catch {
-      return true
-    }
-  }
+  // Subagent turns and errors stay quiet: the registry no longer exposes tree
+  // queries, so classify by the session header's durable origin instead.
+  const isRootAgent = (agent) => agent?.session?.header?.origin !== 'subagent'
 
   // An armed active goal keeps the agent running on its own: the idle transition
   // that follows a round end is not "waiting for your input".
@@ -623,7 +618,7 @@ function installNotifications(ctx) {
     running.delete(id)
     const turnEnd = takeTurnEnd(id)
     if (!isRootAgent(agent) || isGoalContinuing(agent)) return
-    if (turnEnd === 'error') return
+    if (turnEnd === 'error' || turnEnd === 'blocked') return
     const card = turnEnd === 'aborted' || turnEnd === 'interrupted' ? CARD_TEXT.interrupted : CARD_TEXT.done
     notifyDesktop(ctx, { kind: 'done', title: card.title, body: card.body, sessionId: id })
   })

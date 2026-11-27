@@ -5,8 +5,7 @@
 // answered by the `dsh-app://` protocol forwarder, and in a browser by the Host
 // origin. A `file://` page, or a failed request, falls back to the generic RPC
 // channel. It also reports the UI language on every poll so the Host can write
-// the desktop card in it, and handles a transient `?session=` on page load (the
-// fallback when no Harness window was available to focus).
+// the desktop card in it.
 window.__ModuleLoader__.load({
   id: '@local/attention-notifier',
   factory() {
@@ -66,33 +65,6 @@ window.__ModuleLoader__.load({
         let lastAt = 0
         let disposed = false
         let inFlight = false
-        let retryTimers = []
-        let retriesActive = false
-
-        const cancelRetries = () => {
-          retriesActive = false
-          for (const timer of retryTimers) clearTimeout(timer)
-          retryTimers = []
-        }
-
-        // The fallback URL carries `?session=`. Retry because the startup selection
-        // may commit after this plugin mounts, but stop as soon as the user
-        // navigates on their own or a newer card report is consumed.
-        const initial = (() => {
-          try {
-            return new URLSearchParams(location.search).get('session') || ''
-          } catch {
-            return ''
-          }
-        })()
-        if (SESSION_PATTERN.test(initial)) {
-          retriesActive = true
-          for (const delay of [700, 1600, 3200]) {
-            retryTimers.push(setTimeout(() => {
-              if (!disposed && retriesActive) openSession(ctx, initial)
-            }, delay))
-          }
-        }
 
         const tick = async () => {
           if (disposed || inFlight) return
@@ -104,7 +76,6 @@ window.__ModuleLoader__.load({
             if (disposed || !value || typeof value.at !== 'number' || value.at <= lastAt) return
             lastAt = value.at
             if (typeof value.sessionId !== 'string' || !SESSION_PATTERN.test(value.sessionId)) return
-            cancelRetries()
             openSession(ctx, value.sessionId)
           } catch (error) {
             console.warn('[attention-notifier] poll failed', error)
@@ -116,8 +87,6 @@ window.__ModuleLoader__.load({
 
         ctx.effect(() => {
           let interval = 0
-          const interactionEvents = ['pointerdown', 'keydown', 'wheel']
-          const onInteraction = () => cancelRetries()
           const start = () => {
             if (disposed || interval !== 0) return
             if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
@@ -138,17 +107,12 @@ window.__ModuleLoader__.load({
           }
           if (typeof document !== 'undefined') {
             document.addEventListener('visibilitychange', onVisibility)
-            for (const name of interactionEvents) document.addEventListener(name, onInteraction, { once: true, capture: true, passive: true })
           }
           start()
           return () => {
             disposed = true
             stop()
-            cancelRetries()
-            if (typeof document !== 'undefined') {
-              document.removeEventListener('visibilitychange', onVisibility)
-              for (const name of interactionEvents) document.removeEventListener(name, onInteraction, { capture: true })
-            }
+            if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility)
           }
         }, 'attention-notifier: session focus polling')
       },

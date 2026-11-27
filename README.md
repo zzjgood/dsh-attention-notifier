@@ -27,12 +27,13 @@ AI **完成回复**、**向你提问**、**需要审批**、**执行出错**时�
 3. 等待安装完成（`application: applied`），然后**重启一次 DeepSeek Harness**；
 4. 之后 AI 提问/需要审批/完成/出错时就会出现提醒卡片。
 
-> 环境要求：Windows 10 / 11；DSH 的 Web GUI profile（`desktop` 或 `web`）；dsh 0.2.x（在 0.2.1-rc.5 上验证）。
+> 环境要求：Windows 10 / 11；DSH 的 Web GUI profile（`desktop` 或 `web`）；dsh 0.2.2-rc.5 及以上、0.3.0 以下（已在 `engines.dsh` 中声明）。
 
 ## 使用
 
 - 卡片显示在鼠标所在显示器的右下角，10 分钟、15 秒、30 秒不等的自动消失时间；
 - 点击卡片任意位置 → 回到 Harness 并定位到提醒对应的会话；
+- 找不到可聚焦的窗口时，会打开已登录的 GUI 页面，由页面加载后的提醒上报定位会话；
 - 点击右上角 `×` 或右键 → 关闭当前卡片；
 - 新提醒会替换旧提醒（同一时间只保留一张）；
 - 提问/审批卡片停留 10 分钟，完成卡片 15 秒，出错卡片 30 秒；
@@ -59,9 +60,16 @@ http://127.0.0.1:<当前端口>/attention-notifier/debug
 
 ## 更新
 
-修改 `package.json` 的 `version`（例如 2.3.2）后提交并推送；在 DSH 里先移除插件再重新安装，或让 agent 用 `plugin_manager` 重新安装。
+修改 `package.json` 的 `version`（例如 2.3.3）后提交并推送；在 DSH 里先移除插件再重新安装，或让 agent 用 `plugin_manager` 重新安装。
 
 ## 更新记录
+
+### 2.3.3
+
+- 子代理的回合结束和报错不再弹提醒：`AgentRegistry.roots()` 已被上游移除，改用会话头的 `origin` 判断；
+- 无窗口可聚焦时打开的回退地址改用已认证的登录 URL，修复 0.2.2 浏览器 token 认证下的 401；会话定位统一由提醒上报完成；
+- 被拒绝（`blocked`）的回合不再误报“回复完成”；
+- 清单声明 `engines.dsh`，插件详情补充“仅 Windows”，英文标题改为句首大写；打包补上 `docs`，不再包含未使用的 `whale.png`。
 
 ### 2.3.2
 
@@ -75,7 +83,7 @@ http://127.0.0.1:<当前端口>/attention-notifier/debug
 ## 说明
 
 - 仅 Windows；提醒卡片是插件自绘窗口，不进入 Windows 通知中心（Action Center）；
-- 会话定位依赖当前 Web 页面在线；DSH 0.2.1-rc.5 的界面定位会按 session id 解析子代理地址，因此子代理会话通常也能直接打开，更早的 Host 版本只能聚焦窗口；
+- 会话定位依赖当前 Web 页面在线，且只在 DSH 绑定 loopback 地址（默认）时可用；绑定其它地址时点击卡片只会聚焦窗口或打开页面。界面定位会按 session id 解析子代理地址，因此子代理会话通常也能直接打开；
 - 卡片上的鲸鱼图标取自 DeepSeek 官方站点，仅用于本插件提醒展示；
 - 插件需要用到的运行时脚本（弹窗、聚焦、鲸鱼图）会在安装后自动生成到 `%LOCALAPPDATA%\DeepSeekHarness\attention-notifier\`。
 
