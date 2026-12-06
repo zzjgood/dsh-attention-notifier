@@ -408,10 +408,14 @@ function installFocusChannel(ctx) {
   if (webServer && typeof webServer.register === 'function') {
     // The focus report comes from a local PowerShell with no browser cookie, so
     // it can only authenticate by loopback; the focus script enforces the same
-    // loopback rule on the origin it forwards.
+    // loopback rule on the origin it forwards. Host routes default to the
+    // token-authenticated policy, so without the anonymous policy the Host
+    // answers that cookie-less report with 401 and the click never selects the
+    // notified session.
     const route = {
       kind: 'exact',
       path: FOCUS_ROUTE,
+      auth: 'anonymous',
       handler: (req, res) => {
         if (req.method !== 'GET' || !isLocalRequest(req)) {
           res.writeHead(403)
@@ -438,9 +442,12 @@ function installFocusChannel(ctx) {
       console.error('[attention-notifier] focus route registration failed:', error && error.message)
     }
 
+    // The troubleshooting route is documented for a local browser or
+    // PowerShell, which carry no page cookie either.
     const debugRoute = {
       kind: 'exact',
       path: DEBUG_ROUTE,
+      auth: 'anonymous',
       handler: (req, res) => {
         if (req.method !== 'GET' || !isLocalRequest(req)) {
           res.writeHead(403)
