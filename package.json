@@ -1,11 +1,11 @@
 {
   "name": "@local/attention-notifier",
-  "version": "2.3.4",
+  "version": "2.4.0",
   "private": true,
   "description": "Clickable always-on-top attention cards for DeepSeek Harness on Windows: questions, approvals, completed turns and errors, with a click that focuses the window and selects the notified session.",
   "type": "module",
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+    "dsh": ">=0.2.2-rc.5 <0.3.1-0"
   },
   "exports": {
     ".": "./index.js",

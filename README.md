@@ -27,7 +27,7 @@ AI **完成回复**、**向你提问**、**需要审批**、**执行出错**时�
 3. 等待安装完成（`application: applied`），然后**重启一次 DeepSeek Harness**；
 4. 之后 AI 提问/需要审批/完成/出错时就会出现提醒卡片。
 
-> 环境要求：Windows 10 / 11；DSH 的 Web GUI profile（`desktop` 或 `web`）；dsh 0.2.2-rc.5 及以上、0.3.0 以下（已在 `engines.dsh` 中声明）。
+> 环境要求：Windows 10 / 11；DSH 的 Web GUI profile（`desktop` 或 `web`）；dsh 0.2.2-rc.5 及以上、0.3.1 之前（已在 `engines.dsh` 中声明）。
 
 ## 使用
 
@@ -63,6 +63,11 @@ http://127.0.0.1:<当前端口>/attention-notifier/debug
 修改 `package.json` 的 `version`（例如 2.3.3）后提交并推送；在 DSH 里先移除插件再重新安装，或让 agent 用 `plugin_manager` 重新安装。
 
 ## 更新记录
+
+### 2.4.0
+
+- 适配 DSH 0.3.0-alpha.1：`engines.dsh` 调整为 `>=0.2.2-rc.5 <0.3.1-0`，在保留 0.2.x 支持的同时允许 0.3.0 预发布与正式版加载；
+- 核对 0.3.0-alpha.1 的 Host 服务、事件与 Client 接口（`agents`、`goals`、`connection`、`webServer`、提醒相关事件、`uiWorkspace.openSession`），无需改动插件逻辑。
 
 ### 2.3.4
 
