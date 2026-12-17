@@ -3,7 +3,7 @@
 AI **完成回复**、**向你提问**、**需要审批**、**执行出错**时，在屏幕右下角弹出一张置顶提醒卡片：
 
 - **整张卡片都可点击**（正文和按钮都行）：点击后把 Harness 窗口带到前台，并**自动切换到对应的会话**；
-- 按事件类型配色（提问=蓝、审批=琥珀、完成=绿、出错=红），使用 DeepSeek 官方鲸鱼图标；
+- 按事件类型配色（提问=蓝、审批=琥珀、完成=绿、出错=红），使用 DeepSeek 鲸鱼娘彩色图标；
 - 抗锯齿圆角 + 柔和阴影，带提示音、倒计时进度条；同一时间只保留最新一张；
 - 右上角 `×` 或右键关闭；不写注册表、不需要管理员权限。
 
@@ -93,9 +93,9 @@ http://127.0.0.1:<当前端口>/attention-notifier/debug
 
 - 仅 Windows；提醒卡片是插件自绘窗口，不进入 Windows 通知中心（Action Center）；
 - 会话定位依赖当前 Web 页面在线，且只在 DSH 绑定 loopback 地址（默认）时可用；绑定其它地址时点击卡片只会聚焦窗口或打开页面。界面定位会按 session id 解析子代理地址，因此子代理会话通常也能直接打开；
-- 卡片上的鲸鱼图标取自 DeepSeek 官方站点，仅用于本插件提醒展示；
+- 卡片上的鲸鱼娘图标来自社区仓库 [fornarwhal/deepseek-whale-girl-icon](https://github.com/fornarwhal/deepseek-whale-girl-icon)，采用 CC BY-NC-SA 4.0 许可，仅用于本插件提醒展示；
 - 插件需要用到的运行时脚本（弹窗、聚焦、鲸鱼图）会在安装后自动生成到 `%LOCALAPPDATA%\DeepSeekHarness\attention-notifier\`。
 
 ## License
 
-MIT
+代码采用 MIT 许可。卡片上的鲸鱼娘图标采用 CC BY-NC-SA 4.0 许可。

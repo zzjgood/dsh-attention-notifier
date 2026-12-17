@@ -245,14 +245,6 @@ public class AttnCard : Form
         }
 
         Rectangle badge = new Rectangle(card.X + 16, card.Y + 16, 38, 38);
-        using (SolidBrush badgeFill = new SolidBrush(Color.FromArgb(36, Accent)))
-        {
-            g.FillEllipse(badgeFill, badge);
-        }
-        using (Pen badgePen = new Pen(Color.FromArgb(130, Accent), 1.4f))
-        {
-            g.DrawEllipse(badgePen, badge);
-        }
         DrawBadge(g, badge);
 
         int textLeft = card.X + 66;
@@ -350,28 +342,11 @@ public class AttnCard : Form
         }
         if (badgeImage != null)
         {
-            // Tint the mascot silhouette to the state color so one artwork reads
-            // as blue (question), amber (approval), green (done) or red (error).
-            ColorMatrix matrix = new ColorMatrix(new float[][]
-            {
-                new float[] { 0, 0, 0, 0, Accent.R / 255f },
-                new float[] { 0, 0, 0, 0, Accent.G / 255f },
-                new float[] { 0, 0, 0, 0, Accent.B / 255f },
-                new float[] { 0, 0, 0, 1, 0 },
-                new float[] { 0, 0, 0, 0, 1 },
-            });
-            using (ImageAttributes attributes = new ImageAttributes())
-            {
-                attributes.SetColorMatrix(matrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                g.DrawImage(
-                    badgeImage,
-                    new Rectangle(badge.X + 3, badge.Y + 3, badge.Width - 6, badge.Height - 6),
-                    0, 0, badgeImage.Width, badgeImage.Height,
-                    GraphicsUnit.Pixel,
-                    attributes);
-            }
+            // Keep the whale-girl artwork in its original colors; the accent
+            // remains on the badge ring and card controls.
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.DrawImage(badgeImage, new Rectangle(badge.X + 3, badge.Y + 3, badge.Width - 6, badge.Height - 6));
             return;
         }
         using (Font glyphFont = new Font("Segoe UI", 16f, FontStyle.Bold, GraphicsUnit.Point))
@@ -412,7 +387,11 @@ public class AttnCard : Form
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
-        if (e.Button == MouseButtons.Right || CloseRect.Contains(e.Location))
+        if (e.Button == MouseButtons.Right)
+        {
+            return;
+        }
+        if (CloseRect.Contains(e.Location))
         {
             Close();
             return;
@@ -420,6 +399,17 @@ public class AttnCard : Form
         if (e.Button == MouseButtons.Left)
         {
             OpenTarget();
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.Button == MouseButtons.Right)
+        {
+            // Closing on mouse-up keeps the release with this window instead of
+            // letting it fall through and open the desktop context menu.
+            Close();
         }
     }
 
